@@ -1,0 +1,123 @@
+<div class="student-form">
+  <div class="success-message" *ngIf="successMessage">
+    {{ successMessage }}
+  </div>
+
+  <div class="error-banner" *ngIf="errorMessage">
+    {{ errorMessage }}
+  </div>
+
+  <h2>{{ isEditMode ? 'Edit Student' : 'Add New Student' }}</h2>
+
+  <form #studentForm="ngForm" (ngSubmit)="addStudent(studentForm)">
+
+    <!-- Full Name -->
+    <label for="fullName">Full Name</label>
+
+    <input
+      id="fullName"
+      type="text"
+      name="fullName"
+      [(ngModel)]="student.fullName"
+      #fullName="ngModel"
+      required
+      minlength="2"
+      maxlength="100"
+      placeholder="Enter full name">
+
+    <div class="error" *ngIf="fullName.invalid && fullName.touched">
+      <small *ngIf="fullName.errors?.['required']">
+        Full name is required.
+      </small>
+
+      <small *ngIf="fullName.errors?.['minlength']">
+        Name must contain at least 2 characters.
+      </small>
+    </div>
+
+
+    <!-- Email -->
+    <label for="email">Email</label>
+
+    <input
+      id="email"
+      type="email"
+      name="email"
+      [(ngModel)]="student.email"
+      #email="ngModel"
+      required
+      email
+      maxlength="150"
+      placeholder="Enter email">
+
+    <div class="error" *ngIf="email.invalid && email.touched">
+      <small *ngIf="email.errors?.['required']">
+        Email is required.
+      </small>
+
+      <small *ngIf="email.errors?.['email']">
+        Please enter a valid email.
+      </small>
+    </div>
+
+
+    <!-- Course -->
+    <label for="course">Course</label>
+
+    <input
+      id="course"
+      type="text"
+      name="course"
+      [(ngModel)]="student.course"
+      #course="ngModel"
+      required
+      maxlength="100"
+      placeholder="Enter course">
+
+    <div class="error" *ngIf="course.invalid && course.touched">
+      Course is required.
+    </div>
+
+
+    <!-- Age -->
+    <label for="age">Age</label>
+
+    <input
+      id="age"
+      type="number"
+      name="age"
+      [(ngModel)]="student.age"
+      #age="ngModel"
+      required
+      min="16"
+      max="100"
+      placeholder="Enter age (16–100)">
+
+    <div class="error" *ngIf="age.invalid && age.touched">
+      <small *ngIf="age.errors?.['required']">
+        Age is required.
+      </small>
+
+      <small *ngIf="age.errors?.['min'] || age.errors?.['max']">
+        Age must be within the allowed range (16 to 100).
+      </small>
+    </div>
+
+
+    <!-- Buttons -->
+    <button type="submit" [disabled]="studentForm.invalid || isSubmitting">
+      {{ isSubmitting ? 'Saving...' : (isEditMode ? 'Update Student' : 'Add Student') }}
+    </button>
+
+    <button
+      type="button"
+      class="cancel-form-btn"
+      *ngIf="isEditMode"
+      [disabled]="isSubmitting"
+      (click)="clearForm(studentForm)">
+      Cancel
+    </button>
+
+  </form>
+
+</div>

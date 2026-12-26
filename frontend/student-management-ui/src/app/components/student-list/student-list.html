@@ -1,0 +1,276 @@
+<div class="dashboard">
+
+  <h1>Student Management Dashboard</h1>
+  <p class="subtitle">Manage your students easily</p>
+
+  <!-- SUCCESS MESSAGE -->
+  <div class="success-message" *ngIf="successMessage">
+    {{ successMessage }}
+  </div>
+
+  <!-- ERROR MESSAGE -->
+  <div class="error-banner" *ngIf="errorMessage">
+    <span>{{ errorMessage }}</span>
+    <button type="button" class="retry-btn" (click)="loadStudents()">Retry</button>
+  </div>
+
+  <!-- DASHBOARD CARDS -->
+  <div class="dashboard-cards">
+
+    <!-- TOTAL STUDENTS -->
+    <div class="card">
+      <h3>Total Students</h3>
+      <p>{{ totalStudents }}</p>
+    </div>
+
+    <!-- TOTAL COURSES -->
+    <div class="card">
+      <h3>Total Courses</h3>
+      <p>{{ totalCourses }}</p>
+    </div>
+
+    <!-- RECENTLY ADDED STUDENT -->
+    <div class="card">
+      <h3>Recently Added Student</h3>
+
+      <p *ngIf="latestStudent" class="latest-name">
+        {{ latestStudent.fullName }}
+      </p>
+
+      <p *ngIf="!latestStudent" class="latest-name">
+        No students yet
+      </p>
+    </div>
+
+  </div>
+
+  <!-- STUDENT LIST SECTION -->
+  <div class="student-list-section">
+
+    <div class="list-header">
+      <h2>Student List</h2>
+      <a href="#add-student" class="add-student-link">+ Add Student</a>
+    </div>
+
+    <!-- SEARCH -->
+    <input
+      type="text"
+      placeholder="Search by name, email or course..."
+      [(ngModel)]="searchText"
+      (input)="searchStudent()"
+      class="search-input"
+    >
+
+    <!-- LOADING INDICATOR -->
+    <div class="loading-box" *ngIf="isLoading">
+      Loading students from server...
+    </div>
+
+    <!-- STUDENT TABLE -->
+    <div class="table-container" *ngIf="!isLoading">
+
+      <table>
+
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Full Name</th>
+            <th>Email</th>
+            <th>Course</th>
+            <th>Age</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+
+        <tbody>
+
+          <tr *ngFor="let student of students">
+
+            <td>{{ student.id }}</td>
+            <td>{{ student.fullName }}</td>
+            <td>{{ student.email }}</td>
+            <td>{{ student.course }}</td>
+            <td>{{ student.age }}</td>
+
+            <td>
+
+              <button
+                class="edit-btn"
+                (click)="openEditPopup(student)">
+                Edit
+              </button>
+
+              <button
+                class="delete-btn"
+                (click)="requestDelete(student.id)">
+                Delete
+              </button>
+
+            </td>
+
+          </tr>
+
+          <tr *ngIf="students.length === 0">
+            <td colspan="6" class="no-data">
+              {{ allStudents.length === 0 && !searchText.trim()
+                ? 'No students found. Add a student using the form above.'
+                : 'No students match your search.' }}
+            </td>
+          </tr>
+
+        </tbody>
+
+      </table>
+
+    </div>
+
+  </div>
+
+  <!-- EDIT STUDENT POPUP -->
+  <div class="popup-overlay" *ngIf="showEditPopup">
+
+    <div class="popup-box">
+
+      <h2>Edit Student</h2>
+
+      <div class="error-banner" *ngIf="editErrorMessage">
+        {{ editErrorMessage }}
+      </div>
+
+      <form #editForm="ngForm" (ngSubmit)="updateStudent(editForm)">
+
+        <!-- FULL NAME -->
+        <label for="editFullName">Full Name</label>
+
+        <input
+          id="editFullName"
+          type="text"
+          name="fullName"
+          [(ngModel)]="editStudentData.fullName"
+          required
+          minlength="2"
+          maxlength="100"
+          #fullName="ngModel"
+        >
+
+        <small class="error"
+          *ngIf="fullName.invalid && fullName.touched">
+          Name must contain at least 2 characters.
+        </small>
+
+        <!-- EMAIL -->
+        <label for="editEmail">Email</label>
+
+        <input
+          id="editEmail"
+          type="email"
+          name="email"
+          [(ngModel)]="editStudentData.email"
+          required
+          email
+          maxlength="150"
+          #email="ngModel"
+        >
+
+        <small class="error"
+          *ngIf="email.invalid && email.touched">
+          Please enter a valid email.
+        </small>
+
+        <!-- COURSE -->
+        <label for="editCourse">Course</label>
+
+        <input
+          id="editCourse"
+          type="text"
+          name="course"
+          [(ngModel)]="editStudentData.course"
+          required
+          maxlength="100"
+          #course="ngModel"
+        >
+
+        <small class="error"
+          *ngIf="course.invalid && course.touched">
+          Course is required.
+        </small>
+
+        <!-- AGE -->
+        <label for="editAge">Age</label>
+
+        <input
+          id="editAge"
+          type="number"
+          name="age"
+          [(ngModel)]="editStudentData.age"
+          required
+          min="16"
+          max="100"
+          #age="ngModel"
+        >
+
+        <small class="error"
+          *ngIf="age.invalid && age.touched">
+          Age must be within the allowed range (16 to 100).
+        </small>
+
+        <!-- BUTTONS -->
+        <div class="popup-buttons">
+
+          <button
+            type="button"
+            class="cancel-btn"
+            [disabled]="isUpdating"
+            (click)="closeEditPopup()">
+            Cancel
+          </button>
+
+          <button
+            type="submit"
+            class="confirm-btn"
+            [disabled]="editForm.invalid || isUpdating">
+            {{ isUpdating ? 'Updating...' : 'Update Student' }}
+          </button>
+
+        </div>
+
+      </form>
+
+    </div>
+
+  </div>
+
+  <!-- DELETE CONFIRMATION POPUP -->
+  <div class="popup-overlay" *ngIf="showDeletePopup">
+
+    <div class="popup-box">
+
+      <h2>Delete Student?</h2>
+
+      <p>Are you sure you want to delete this student?</p>
+
+      <div class="popup-buttons">
+
+        <button
+          type="button"
+          class="cancel-btn"
+          [disabled]="isDeleting"
+          (click)="cancelDelete()">
+          Cancel
+        </button>
+
+        <button
+          type="button"
+          class="confirm-btn"
+          [disabled]="isDeleting"
+          (click)="confirmDelete()">
+          {{ isDeleting ? 'Deleting...' : 'Yes, Delete' }}
+        </button>
+
+      </div>
+
+    </div>
+
+  </div>
+
+</div>

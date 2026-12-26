@@ -1,0 +1,24 @@
+# Dependencies and build outputs
+node_modules/
+dist/
+target/
+bin/
+.angular/
+
+# Environment variables and secrets
+.env
+.env.*
+*.local
+
+# IDE files
+.idea/
+.vscode/
+.settings/
+.classpath
+.project
+*.iml
+
+# Logs and OS files
+*.log
+.DS_Store
+Thumbs.db
